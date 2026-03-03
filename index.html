@@ -1,0 +1,443 @@
+import { useState, useEffect } from "react";
+
+const SERIES = [
+  {
+    id: "original", name: "Original Line", emoji: "🖤", color: "#39ff14",
+    flavors: [
+      { id: "original-green", name: "Original", desc: "The OG black & green", color: "#39ff14", barcode: "070847811016" },
+      { id: "zero-sugar", name: "Zero Sugar", desc: "Sugar free original", color: "#1aff80", barcode: "070847011504" },
+      { id: "lo-carb", name: "Lo-Carb", desc: "Blue lo-carb", color: "#0077ff", barcode: "070847011078" },
+      { id: "assault", name: "Assault", desc: "Cola flavor camo can", color: "#cc2200", barcode: "070847012167" },
+      { id: "import", name: "Import", desc: "European style", color: "#c0c0c0", barcode: "070847016417" },
+      { id: "import-light", name: "Import Light", desc: "Lighter import", color: "#a8d8a8" },
+      { id: "mule", name: "Mule Ginger Brew", desc: "Ginger beer, zero sugar", color: "#b8860b" },
+      { id: "nitro-super-dry", name: "Nitro Super Dry", desc: "Nitrogen carbonated", color: "#55ff55" },
+      { id: "m3", name: "M3 Super Concentrate", desc: "Triple strength shot", color: "#33ff33" },
+      { id: "gronk", name: "Gronk", desc: "Rob Gronkowski collab", color: "#003399" },
+      { id: "lh44", name: "Lewis Hamilton LH44", desc: "F1 champion collab", color: "#ff0000" },
+      { id: "vr46", name: "VR46 The Doctor", desc: "Valentino Rossi collab", color: "#ffcc00" },
+      { id: "cuba-libre", name: "Cuba-Libre", desc: "Cola + lime cocktail style", color: "#8B4513" },
+      { id: "absolutely-zero", name: "Absolutely Zero", desc: "Original zero calorie", color: "#00cc66" },
+    ],
+  },
+  {
+    id: "ultra", name: "Ultra Series", emoji: "🤍", color: "#cccccc",
+    flavors: [
+      { id: "ultra-zero", name: "Zero Ultra", desc: "White Monster, citrus", color: "#e8e8e8", barcode: "070847010101" },
+      { id: "ultra-blue", name: "Ultra Blue", desc: "Light citrus & berry", color: "#00bfff", barcode: "070847010118" },
+      { id: "ultra-red", name: "Ultra Red", desc: "Fruit punch", color: "#ff2244", barcode: "070847010125" },
+      { id: "ultra-black", name: "Ultra Black", desc: "Cherry flavored", color: "#888888" },
+      { id: "ultra-violet", name: "Ultra Violet", desc: "Grape, the Purple Monster", color: "#9b59b6" },
+      { id: "ultra-sunrise", name: "Ultra Sunrise", desc: "Orange flavor", color: "#ff8c00", barcode: "070847010132" },
+      { id: "ultra-gold", name: "Ultra Gold", desc: "Pineapple flavor", color: "#ffd700" },
+      { id: "ultra-paradise", name: "Ultra Paradise", desc: "Apple & kiwi", color: "#7fff00" },
+      { id: "ultra-rosa", name: "Ultra Rosá", desc: "Pink lemonade", color: "#ff69b4" },
+      { id: "ultra-fiesta", name: "Ultra Fiesta", desc: "Mango, zero sugar", color: "#1e90ff" },
+      { id: "ultra-watermelon", name: "Ultra Watermelon", desc: "Watermelon, zero sugar", color: "#ff4466" },
+      { id: "ultra-vice-guava", name: "Ultra Vice Guava", desc: "Guava, teal can", color: "#00ced1" },
+      { id: "ultra-ruby-red", name: "Ultra Fantasy Ruby Red", desc: "Grapefruit flavor", color: "#dc143c" },
+      { id: "ultra-strawberry", name: "Ultra Strawberry Dreams", desc: "Strawberry, zero sugar", color: "#ff6699" },
+      { id: "ultra-peachy", name: "Ultra Peachy Keen", desc: "Peach, limited edition", color: "#ffb347" },
+    ],
+  },
+  {
+    id: "juice", name: "Juice Monster", emoji: "🍹", color: "#ff9900",
+    flavors: [
+      { id: "mango-loco", name: "Mango Loco", desc: "Day of the Dead themed", color: "#ffbe00", barcode: "070847006050" },
+      { id: "pipeline-punch", name: "Pipeline Punch", desc: "Passion fruit, orange, guava", color: "#ff6eb4", barcode: "070847006067" },
+      { id: "pacific-punch", name: "Pacific Punch", desc: "Cherry punch", color: "#cc0033" },
+      { id: "khaotic", name: "Khaotic", desc: "Yellow butterfly can", color: "#e6b800" },
+      { id: "monarch", name: "Monarch", desc: "Pastel pink butterfly", color: "#ffaad4" },
+      { id: "bad-apple", name: "Bad Apple", desc: "Red apple flavor", color: "#cc0000" },
+      { id: "aussie-lemonade", name: "Aussie Style Lemonade", desc: "Citrus, sea creature can", color: "#44aaff" },
+      { id: "rio-punch", name: "Rio Punch", desc: "Papaya + vanilla, Brazilian themed", color: "#00cc44" },
+      { id: "viking-berry", name: "Viking Berry", desc: "Nordic berries, blackcurrant", color: "#5533cc" },
+      { id: "khaos", name: "Khaos / M-80", desc: "Original 50% juice blend", color: "#ff6600" },
+      { id: "ripper", name: "Ripper", desc: "Tropical, renamed M-80", color: "#ffee00" },
+      { id: "mixxd", name: "Mixxd", desc: "Cherry punch, purple textured can", color: "#8800cc" },
+    ],
+  },
+  {
+    id: "rehab", name: "Rehab (Tea)", emoji: "🍵", color: "#c8a400",
+    flavors: [
+      { id: "rehab-tea-lemonade", name: "Tea + Lemonade", desc: "Arnold Palmer style", color: "#d4a800" },
+      { id: "rehab-peach", name: "Peach Tea", desc: "Peach iced tea", color: "#ffaa44" },
+      { id: "rehab-raspberry", name: "Raspberry Tea", desc: "Raspberry iced tea", color: "#cc0055" },
+      { id: "rehab-orangeade", name: "Orangeade", desc: "Orange tea blend", color: "#ff6600" },
+      { id: "rehab-watermelon", name: "Watermelon", desc: "Watermelon tea blend", color: "#ff4488" },
+      { id: "rehab-strawberry", name: "Strawberry Lemonade", desc: "Strawberry lemonade tea", color: "#ff3366" },
+      { id: "rehab-green-tea", name: "Green Tea", desc: "Green tea blend", color: "#66cc44" },
+      { id: "rehab-protean", name: "Protean", desc: "Protein tea blend", color: "#888800" },
+    ],
+  },
+  {
+    id: "java", name: "Java Monster (Coffee)", emoji: "☕", color: "#a0522d",
+    flavors: [
+      { id: "java-mean-bean", name: "Mean Bean", desc: "Classic coffee & cream", color: "#c8813c" },
+      { id: "java-loca-moca", name: "Loca Moca", desc: "Mocha coffee", color: "#7a4a1e" },
+      { id: "java-salted-caramel", name: "Salted Caramel", desc: "Salted caramel coffee", color: "#d4900e" },
+      { id: "java-irish-cream", name: "Irish Cream", desc: "Baileys-style coffee", color: "#a0622d" },
+      { id: "java-vanilla-light", name: "Vanilla Light", desc: "Light vanilla coffee", color: "#d2a679" },
+      { id: "java-swiss-choc", name: "Swiss Chocolate", desc: "Chocolate mocha", color: "#7b3f00" },
+      { id: "java-farmers-oats", name: "Farmer's Oats", desc: "Oat milk coffee", color: "#c8a87e" },
+      { id: "java-300", name: "Java 300", desc: "Extra caffeine original", color: "#555555" },
+      { id: "java-french-vanilla", name: "Triple Shot French Vanilla", desc: "Triple strength", color: "#deb887" },
+      { id: "java-mocha", name: "Triple Shot Mocha", desc: "Triple shot mocha", color: "#5a3010" },
+    ],
+  },
+  {
+    id: "reserve", name: "Monster Reserve", emoji: "⭐", color: "#ffffff",
+    flavors: [
+      { id: "reserve-white-pine", name: "White Pineapple", desc: "Black can, yellow logo", color: "#ffee55" },
+      { id: "reserve-orange", name: "Orange Dreamsicle", desc: "Creamsicle flavor", color: "#ff8833" },
+      { id: "reserve-watermelon", name: "Watermelon", desc: "Black can, red logo", color: "#ff4466" },
+      { id: "reserve-blueberry", name: "Blueberry Dream", desc: "Blueberry flavor", color: "#4455ff" },
+    ],
+  },
+  {
+    id: "hydro", name: "Monster Hydro", emoji: "💧", color: "#00aaff",
+    flavors: [
+      { id: "hydro-blue-ice", name: "Blue Ice", desc: "Blue raspberry, no carbonation", color: "#0099ee" },
+      { id: "hydro-tropical", name: "Tropical Thunder", desc: "Tropical blend", color: "#ff9900" },
+      { id: "hydro-mean-green", name: "Mean Green", desc: "Original flavor hydro", color: "#39ff14" },
+      { id: "hydro-zero-sugar", name: "Zero Sugar", desc: "Zero sugar hydro", color: "#aaffaa" },
+      { id: "hydro-nitrous-molecular", name: "Nitrous Molecular", desc: "Watermelon, nitrous", color: "#ff4455" },
+      { id: "hydro-nitrous-psychic", name: "Nitrous Psychic", desc: "Raspberry, nitrous", color: "#aa00ff" },
+      { id: "hydro-nitrous-sonic", name: "Nitrous Sonic", desc: "Citrus, nitrous", color: "#ffcc00" },
+      { id: "hydro-sport", name: "HydroSport Deliver", desc: "Sport electrolyte hydration", color: "#00ddcc" },
+    ],
+  },
+  {
+    id: "maxx", name: "MAXX / Extra Strength", emoji: "⚡", color: "#ff3300",
+    flavors: [
+      { id: "maxx-super-dry", name: "MAXX Super Dry", desc: "Extra strength, dry finish", color: "#777777" },
+      { id: "maxx-solaris", name: "MAXX Solaris", desc: "Floral citrus, extra strength", color: "#ffaa00" },
+      { id: "maxx-mango-matic", name: "MAXX Mango Matic", desc: "Mango nitrous", color: "#ff8800" },
+      { id: "extra-strength-blue", name: "Extra Strength Blue", desc: "Blue, extra caffeine", color: "#0044ff" },
+      { id: "extra-strength-green", name: "Extra Strength Green", desc: "Original extra strength", color: "#00aa44" },
+    ],
+  },
+  {
+    id: "dragon-tea", name: "Dragon Tea", emoji: "🐉", color: "#cc4400",
+    flavors: [
+      { id: "dragon-green", name: "Green Tea", desc: "Green tea base", color: "#44bb44" },
+      { id: "dragon-white", name: "White Tea", desc: "White tea base", color: "#ddddcc" },
+      { id: "dragon-yerba", name: "Yerba Mate", desc: "Yerba mate base", color: "#88aa00" },
+    ],
+  },
+  {
+    id: "muscle", name: "Monster Muscle", emoji: "💪", color: "#ff4400",
+    flavors: [
+      { id: "muscle-strawberry", name: "Strawberry", desc: "25g protein, strawberry", color: "#ff3366" },
+      { id: "muscle-chocolate", name: "Chocolate", desc: "25g protein, chocolate", color: "#7b3f00" },
+      { id: "muscle-vanilla", name: "Vanilla", desc: "25g protein, vanilla", color: "#f5deb3" },
+    ],
+  },
+  {
+    id: "beast-unleashed", name: "The Beast Unleashed (Alcoholic)", emoji: "🍺", color: "#39ff14",
+    flavors: [
+      { id: "beast-mean-green", name: "Mean Green", desc: "Original inspired, 6% ABV", color: "#39ff14" },
+      { id: "beast-white-haze", name: "White Haze", desc: "Smooth citrus, 6% ABV", color: "#ddddff" },
+      { id: "beast-peach", name: "Peach Perfect", desc: "Crisp peach, 6% ABV", color: "#ffaa66" },
+      { id: "beast-scary-berries", name: "Scary Berries", desc: "Citrus & berry, 6% ABV", color: "#8800bb" },
+      { id: "beast-killer-sunrise", name: "Killer Sunrise", desc: "Bold citrus punch, 6% ABV", color: "#ff6600" },
+      { id: "beast-gnarly-grape", name: "Gnarly Grape", desc: "Juicy grape, 6% ABV", color: "#7700aa" },
+      { id: "beast-pink-poison", name: "Pink Poison", desc: "Sweet & tangy, 6% ABV", color: "#ff0066" },
+    ],
+  },
+  {
+    id: "nasty-beast", name: "Nasty Beast Hard Tea (Alcoholic)", emoji: "🍵", color: "#aa7700",
+    flavors: [
+      { id: "nasty-original", name: "Original Hard Tea", desc: "Classic brewed hard tea, 6% ABV", color: "#aa8833" },
+      { id: "nasty-lemonade", name: "Tea + Lemonade", desc: "Sweet tea & citrus, 6% ABV", color: "#ddcc00" },
+      { id: "nasty-peach", name: "Peach Hard Tea", desc: "Bold peach tea, 6% ABV", color: "#ffaa44" },
+      { id: "nasty-green", name: "Green Tea Hard", desc: "Smooth green tea, 6% ABV", color: "#44aa44" },
+    ],
+  },
+];
+
+const ALL_FLAVORS = SERIES.flatMap(s => s.flavors.map(f => ({ ...f, seriesId: s.id, seriesName: s.name })));
+
+function getOFFImageUrl(barcode) {
+  if (!barcode) return null;
+  const p = barcode.padStart(13, "0");
+  return `https://images.openfoodfacts.org/images/products/${p.slice(0,3)}/${p.slice(3,6)}/${p.slice(6,9)}/${p.slice(9)}/front_en.400.full.jpg`;
+}
+
+function CanSVG({ color }) {
+  const id = "c" + color.replace(/[^a-z0-9]/gi, "");
+  return (
+    <svg viewBox="0 0 46 84" xmlns="http://www.w3.org/2000/svg" width="46" height="84">
+      <defs>
+        <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#111" />
+          <stop offset="45%" stopColor={color} stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#181818" />
+        </linearGradient>
+      </defs>
+      <rect x="3" y="8" width="40" height="68" rx="5" fill={`url(#${id})`} stroke={color} strokeWidth="1.2" strokeOpacity="0.6" />
+      <ellipse cx="23" cy="8" rx="20" ry="3.5" fill="#181818" stroke={color} strokeWidth="0.9" strokeOpacity="0.4" />
+      <ellipse cx="23" cy="76" rx="20" ry="3.5" fill="#131313" stroke={color} strokeWidth="0.9" strokeOpacity="0.3" />
+      <text x="23" y="48" textAnchor="middle" fontSize="20" fontWeight="bold" fill={color} fontFamily="Arial Black, sans-serif" opacity="0.82">M</text>
+    </svg>
+  );
+}
+
+function FlavorCard({ flavor, count, onIncrement, onDecrement, imgSrc }) {
+  const [pop, setPop] = useState(false);
+  const add = () => { onIncrement(flavor.id); setPop(true); setTimeout(() => setPop(false), 280); };
+  const active = count > 0;
+
+  return (
+    <div style={{
+      background: active ? "#0e0e0e" : "#090909",
+      border: `1.5px solid ${active ? flavor.color + "99" : "#181818"}`,
+      borderRadius: "11px", padding: "11px 8px 9px",
+      display: "flex", flexDirection: "column", alignItems: "center", gap: "6px",
+      boxShadow: active ? `0 0 14px ${flavor.color}2a, inset 0 0 8px ${flavor.color}07` : "none",
+      transition: "all 0.22s ease",
+      transform: pop ? "scale(1.07) translateY(-3px)" : "scale(1)",
+      position: "relative",
+    }}>
+      {active && <div style={{ position: "absolute", inset: 0, borderRadius: "11px", background: `radial-gradient(ellipse at 50% 20%, ${flavor.color}0c 0%, transparent 60%)`, pointerEvents: "none" }} />}
+
+      <div style={{ position: "relative", height: "84px", width: "46px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {imgSrc
+          ? <img src={imgSrc} alt={flavor.name} style={{ width: "46px", height: "84px", objectFit: "contain", filter: active ? `drop-shadow(0 0 5px ${flavor.color}55)` : "grayscale(0.5) brightness(0.55)", transition: "filter 0.3s" }} />
+          : <div style={{ filter: active ? `drop-shadow(0 2px 7px ${flavor.color}88)` : "grayscale(0.5) brightness(0.5)", transition: "filter 0.3s" }}><CanSVG color={flavor.color} /></div>
+        }
+        {active && (
+          <div style={{ position: "absolute", top: -6, right: -8, background: flavor.color, color: "#000", borderRadius: "50%", width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "8px", fontWeight: "900", boxShadow: `0 0 7px ${flavor.color}` }}>
+            {count > 99 ? "99+" : count}
+          </div>
+        )}
+      </div>
+
+      <div style={{ fontSize: "9px", fontWeight: "900", letterSpacing: "0.3px", textTransform: "uppercase", color: active ? flavor.color : "#3a3a3a", textAlign: "center", lineHeight: 1.25, minHeight: "24px", display: "flex", alignItems: "center", transition: "color 0.3s" }}>
+        {flavor.name}
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+        <button onClick={() => onDecrement(flavor.id)} style={{ width: "22px", height: "22px", background: "#121212", border: "1px solid #252525", borderRadius: "5px", color: "#555", fontSize: "15px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit", lineHeight: 1 }}
+          onMouseOver={e => { e.currentTarget.style.borderColor = "#444"; e.currentTarget.style.color = "#aaa"; }}
+          onMouseOut={e => { e.currentTarget.style.borderColor = "#252525"; e.currentTarget.style.color = "#555"; }}>−</button>
+        <button onClick={add} style={{ width: "34px", height: "26px", background: `linear-gradient(135deg, ${flavor.color}dd, ${flavor.color}88)`, border: "none", borderRadius: "7px", color: "#000", fontSize: "17px", fontWeight: "900", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 2px 8px ${flavor.color}44`, transition: "all 0.13s", fontFamily: "inherit" }}
+          onMouseOver={e => { e.currentTarget.style.transform = "scale(1.1)"; }}
+          onMouseOut={e => { e.currentTarget.style.transform = "scale(1)"; }}>+</button>
+      </div>
+    </div>
+  );
+}
+
+export default function MonsterTracker() {
+  const [counts, setCounts] = useState({});
+  const [images, setImages] = useState({});
+  const [loadingImgs, setLoadingImgs] = useState(true);
+  const [openSeries, setOpenSeries] = useState(new Set(["original", "ultra", "juice"]));
+  const [activeTab, setActiveTab] = useState("tracker");
+  const [totalAnim, setTotalAnim] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
+
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const flavorsTriedCount = ALL_FLAVORS.filter(f => (counts[f.id] || 0) > 0).length;
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const r = await window.storage.get("monster-counts-v3");
+        if (r) setCounts(JSON.parse(r.value));
+      } catch {}
+      setStorageReady(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    (async () => { try { await window.storage.set("monster-counts-v3", JSON.stringify(counts)); } catch {} })();
+  }, [counts, storageReady]);
+
+  useEffect(() => {
+    (async () => {
+      const imgMap = {};
+      await Promise.all(ALL_FLAVORS.map(async (f) => {
+        if (!f.barcode) return;
+        const url = getOFFImageUrl(f.barcode);
+        try {
+          await new Promise((res, rej) => {
+            const img = new Image(); img.onload = res; img.onerror = rej; img.src = url; setTimeout(rej, 4000);
+          });
+          imgMap[f.id] = url;
+        } catch {}
+      }));
+      setImages(imgMap);
+      setLoadingImgs(false);
+    })();
+  }, []);
+
+  const increment = (id) => {
+    setCounts(p => ({ ...p, [id]: (p[id] || 0) + 1 }));
+    setTotalAnim(true); setTimeout(() => setTotalAnim(false), 320);
+  };
+  const decrement = (id) => setCounts(p => ({ ...p, [id]: Math.max(0, (p[id] || 0) - 1) }));
+
+  const toggleSeries = (id) => setOpenSeries(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+  const topFlavor = ALL_FLAVORS.reduce((best, f) => (counts[f.id] || 0) > (counts[best?.id] || 0) ? f : best, ALL_FLAVORS[0]);
+  const seriesBreakdown = SERIES.map(s => ({ ...s, total: s.flavors.reduce((sum, f) => sum + (counts[f.id] || 0), 0) })).filter(s => s.total > 0).sort((a, b) => b.total - a.total);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#060606", fontFamily: "'Arial Black', Impact, sans-serif", color: "#fff", paddingBottom: "60px" }}>
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px)" }} />
+
+      {/* Header */}
+      <div style={{ background: "linear-gradient(180deg, #0b0b0b 0%, #050505 100%)", borderBottom: "2px solid #39ff14", padding: "26px 20px 18px", textAlign: "center", boxShadow: "0 4px 40px rgba(57,255,20,0.1)", position: "relative", zIndex: 1 }}>
+        <div style={{ fontSize: "9px", letterSpacing: "7px", color: "#39ff14", opacity: 0.5, marginBottom: "4px" }}>UNLEASH THE BEAST</div>
+        <h1 style={{ fontSize: "clamp(22px, 5vw, 46px)", margin: 0, letterSpacing: "2px", textTransform: "uppercase", background: "linear-gradient(135deg, #39ff14 0%, #80ff40 55%, #39ff14 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 16px rgba(57,255,20,0.4))" }}>Monster Tracker</h1>
+
+        <div style={{ marginTop: "18px", display: "inline-block", background: "#0a0a0a", border: "2px solid #39ff14", borderRadius: "12px", padding: "12px 36px", boxShadow: "0 0 24px rgba(57,255,20,0.2), inset 0 0 14px rgba(57,255,20,0.04)", transform: totalAnim ? "scale(1.05)" : "scale(1)", transition: "transform 0.18s cubic-bezier(0.34,1.56,0.64,1)" }}>
+          <div style={{ fontSize: "8px", letterSpacing: "4px", color: "#39ff14", opacity: 0.5 }}>TOTAL CONSUMED</div>
+          <div style={{ fontSize: "clamp(44px, 9vw, 72px)", lineHeight: 1, color: "#39ff14", textShadow: "0 0 28px rgba(57,255,20,0.65)" }}>{total}</div>
+          <div style={{ fontSize: "8px", letterSpacing: "3px", color: "#39ff14", opacity: 0.4 }}>CANS</div>
+        </div>
+
+        {total > 0 && (
+          <div style={{ marginTop: "10px", display: "flex", justifyContent: "center", gap: "20px", flexWrap: "wrap" }}>
+            {[
+              [`${Math.round(total * 160).toLocaleString()}mg`, "CAFFEINE"],
+              [`${flavorsTriedCount}/${ALL_FLAVORS.length}`, "FLAVORS"],
+              [topFlavor?.name, "FAVORITE"],
+            ].map(([v, l]) => (
+              <div key={l} style={{ fontSize: "10px", color: "#444", letterSpacing: "0.5px" }}>
+                <span style={{ color: "#39ff14" }}>{v}</span> {l}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div style={{ marginTop: "16px", display: "flex", justifyContent: "center", gap: "7px" }}>
+          {[["tracker", "🗂 TRACKER"], ["stats", "📊 STATS"]].map(([id, label]) => (
+            <button key={id} onClick={() => setActiveTab(id)} style={{ padding: "6px 18px", borderRadius: "7px", border: `1.5px solid ${activeTab === id ? "#39ff14" : "#1e1e1e"}`, background: activeTab === id ? "#39ff1418" : "transparent", color: activeTab === id ? "#39ff14" : "#444", fontSize: "9px", letterSpacing: "2px", cursor: "pointer", fontFamily: "inherit", transition: "all 0.18s" }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "20px 10px 0", position: "relative", zIndex: 1 }}>
+
+        {activeTab === "tracker" && (
+          <div>
+            {SERIES.map(series => {
+              const isOpen = openSeries.has(series.id);
+              const sTotal = series.flavors.reduce((s, f) => s + (counts[f.id] || 0), 0);
+              const sTried = series.flavors.filter(f => (counts[f.id] || 0) > 0).length;
+              return (
+                <div key={series.id} style={{ marginBottom: "10px" }}>
+                  <button onClick={() => toggleSeries(series.id)} style={{ width: "100%", background: isOpen ? "#0f0f0f" : "#090909", border: `1.5px solid ${isOpen ? series.color + "66" : "#181818"}`, borderRadius: isOpen ? "11px 11px 0 0" : "11px", padding: "11px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer", transition: "all 0.18s", fontFamily: "inherit", boxShadow: isOpen && sTotal > 0 ? `0 0 16px ${series.color}1a` : "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
+                      <span style={{ fontSize: "17px" }}>{series.emoji}</span>
+                      <div style={{ textAlign: "left" }}>
+                        <div style={{ fontSize: "11px", fontWeight: "900", letterSpacing: "1px", textTransform: "uppercase", color: sTotal > 0 ? series.color : "#484848" }}>{series.name}</div>
+                        <div style={{ fontSize: "8px", color: "#333", letterSpacing: "0.5px" }}>{series.flavors.length} FLAVORS{sTried > 0 ? ` · ${sTried} TRIED` : ""}</div>
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      {sTotal > 0 && <div style={{ background: series.color, color: "#000", borderRadius: "20px", padding: "2px 9px", fontSize: "10px", fontWeight: "900", boxShadow: `0 0 8px ${series.color}77` }}>{sTotal}</div>}
+                      <span style={{ color: "#333", fontSize: "12px", transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.18s", display: "inline-block" }}>▼</span>
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div style={{ border: `1.5px solid ${series.color}33`, borderTop: "none", borderRadius: "0 0 11px 11px", padding: "12px 10px", background: "#070707" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(105px, 1fr))", gap: "9px" }}>
+                        {series.flavors.map(flavor => (
+                          <FlavorCard key={flavor.id} flavor={flavor} count={counts[flavor.id] || 0} onIncrement={increment} onDecrement={decrement} imgSrc={images[flavor.id]} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {total > 0 && (
+              <div style={{ textAlign: "center", marginTop: "28px" }}>
+                <button onClick={() => { if (confirm("Reset ALL counts to zero?")) setCounts({}); }} style={{ background: "transparent", border: "1px solid #222", borderRadius: "7px", color: "#2e2e2e", padding: "8px 22px", fontSize: "8px", letterSpacing: "3px", cursor: "pointer", textTransform: "uppercase", fontFamily: "inherit", transition: "all 0.2s" }}
+                  onMouseOver={e => { e.currentTarget.style.borderColor = "#ff2244"; e.currentTarget.style.color = "#ff2244"; }}
+                  onMouseOut={e => { e.currentTarget.style.borderColor = "#222"; e.currentTarget.style.color = "#2e2e2e"; }}>
+                  ⚠ Reset All
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "stats" && (
+          <div>
+            {total === 0 ? (
+              <div style={{ textAlign: "center", padding: "80px 20px", color: "#2a2a2a" }}>
+                <div style={{ fontSize: "44px", marginBottom: "10px" }}>🥤</div>
+                <div style={{ fontSize: "11px", letterSpacing: "3px", textTransform: "uppercase" }}>No cans logged yet</div>
+              </div>
+            ) : (
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "9px", marginBottom: "22px" }}>
+                  {[
+                    ["🥤", total, "TOTAL CANS"],
+                    ["⚡", `${Math.round(total * 160).toLocaleString()}mg`, "CAFFEINE"],
+                    ["🧪", flavorsTriedCount, "FLAVORS TRIED"],
+                    ["📊", `${Math.round(flavorsTriedCount / ALL_FLAVORS.length * 100)}%`, "COLLECTION %"],
+                  ].map(([icon, val, label]) => (
+                    <div key={label} style={{ background: "#0d0d0d", border: "1.5px solid #191919", borderRadius: "11px", padding: "14px 10px", textAlign: "center" }}>
+                      <div style={{ fontSize: "20px", marginBottom: "5px" }}>{icon}</div>
+                      <div style={{ fontSize: "clamp(18px, 4vw, 26px)", color: "#39ff14", textShadow: "0 0 14px rgba(57,255,20,0.45)" }}>{val}</div>
+                      <div style={{ fontSize: "7px", color: "#383838", letterSpacing: "2px", marginTop: "2px" }}>{label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {seriesBreakdown.length > 0 && (
+                  <div style={{ marginBottom: "22px" }}>
+                    <div style={{ fontSize: "9px", letterSpacing: "3px", color: "#383838", textTransform: "uppercase", marginBottom: "10px" }}>By Series</div>
+                    {seriesBreakdown.map(s => (
+                      <div key={s.id} style={{ marginBottom: "7px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
+                          <span style={{ fontSize: "9px", color: "#666", textTransform: "uppercase", letterSpacing: "0.5px" }}>{s.emoji} {s.name}</span>
+                          <span style={{ fontSize: "9px", color: s.color, fontWeight: "900" }}>{s.total}</span>
+                        </div>
+                        <div style={{ height: "5px", background: "#111", borderRadius: "3px", overflow: "hidden" }}>
+                          <div style={{ height: "100%", width: `${(s.total / seriesBreakdown[0].total) * 100}%`, background: s.color, borderRadius: "3px", boxShadow: `0 0 5px ${s.color}77`, transition: "width 0.5s ease" }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div>
+                  <div style={{ fontSize: "9px", letterSpacing: "3px", color: "#383838", textTransform: "uppercase", marginBottom: "10px" }}>Top Flavors</div>
+                  {ALL_FLAVORS.filter(f => (counts[f.id] || 0) > 0).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 15).map((f, i) => (
+                    <div key={f.id} style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "6px", padding: "7px 11px", background: "#0a0a0a", borderRadius: "8px", border: `1px solid ${i === 0 ? f.color + "33" : "#131313"}` }}>
+                      <span style={{ fontSize: "9px", color: "#2e2e2e", width: "14px" }}>#{i + 1}</span>
+                      <div style={{ width: "7px", height: "7px", borderRadius: "50%", background: f.color, boxShadow: `0 0 5px ${f.color}`, flexShrink: 0 }} />
+                      <div style={{ flex: 1, overflow: "hidden" }}>
+                        <div style={{ fontSize: "9px", color: f.color, textTransform: "uppercase", letterSpacing: "0.5px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</div>
+                        <div style={{ fontSize: "7px", color: "#2e2e2e" }}>{f.seriesName}</div>
+                      </div>
+                      <div style={{ fontSize: "15px", fontWeight: "900", color: f.color, flexShrink: 0 }}>{counts[f.id]}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {loadingImgs && (
+        <div style={{ position: "fixed", bottom: "14px", right: "14px", background: "#0d0d0d", border: "1px solid #39ff14", borderRadius: "7px", padding: "5px 12px", fontSize: "8px", letterSpacing: "2px", color: "#39ff14", opacity: 0.55, zIndex: 999 }}>
+          LOADING IMAGES…
+        </div>
+      )}
+    </div>
+  );
+}
